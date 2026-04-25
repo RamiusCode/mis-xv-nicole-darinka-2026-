@@ -1,0 +1,230 @@
+---
+// src/layouts/Layout.astro
+import "../styles/global.css";
+export interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" class="m-0 p-0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light only" />
+    <link rel="icon" type="image/svg+xml" href="/Coronadorada.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Crimson+Text:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Crimson+Text:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        width: 100%;
+        height: 100%;
+        overflow-x: hidden;
+        color-scheme: light only;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background-image: url("/imagenes/fondo-modelo2.png");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        color-scheme: light only;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          linear-gradient(180deg, rgba(10,5,25,0.55) 0%, rgba(10,5,25,0.35) 50%, rgba(10,5,25,0.55) 100%),
+          radial-gradient(circle at 10% 10%, rgba(255,255,255,.04), transparent 16%),
+          radial-gradient(circle at 90% 12%, rgba(255,213,106,.07), transparent 18%);
+      }
+
+      main {
+        background: transparent !important;
+      }
+
+      /* Resplandor dorado en todos los textos dorados */
+      .text-\[\#FFD056\],
+      .text-\[\#C9A24D\] {
+        text-shadow:
+          0 0 10px rgba(255,200,50,0.9),
+          0 0 28px rgba(255,170,0,0.7),
+          0 0 55px rgba(255,140,0,0.4),
+          0 2px 6px rgba(0,0,0,0.8);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen m-0 p-0">
+    <canvas id="particulas-fondo"></canvas>
+    <main class="m-0 p-0 overflow-x-hidden">
+      <slot />
+    </main>
+
+    <script>
+      const canvas = document.getElementById("particulas-fondo") as HTMLCanvasElement;
+      const ctx = canvas.getContext("2d")!;
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      canvas.width = W;
+      canvas.height = H;
+
+      window.addEventListener("resize", () => {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W;
+        canvas.height = H;
+      });
+
+      const TOTAL = 90;
+
+      const estrellas = Array.from({ length: TOTAL }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 2.5 + 1,
+        opacidad: 0,
+        opacidadMax: Math.random() * 0.6 + 0.4,
+        fase: Math.random() * Math.PI * 2,
+        velParpadeo: Math.random() * 0.03 + 0.01,
+        velX: (Math.random() - 0.5) * 0.08,
+        velY: (Math.random() - 0.5) * 0.06,
+        faseDrift: Math.random() * Math.PI * 2,
+        velDrift: Math.random() * 0.002 + 0.001,
+        rotacion: Math.random() * Math.PI * 2,
+        velRotacion: (Math.random() - 0.5) * 0.02,
+      }));
+
+      function dibujarChispa(x: number, y: number, r: number, op: number, rot: number) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+
+        // Halo exterior
+        const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 6);
+        halo.addColorStop(0, `rgba(255, 245, 180, ${op * 0.5})`);
+        halo.addColorStop(1, `rgba(255, 245, 180, 0)`);
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 6, 0, Math.PI * 2);
+        ctx.fillStyle = halo;
+        ctx.fill();
+
+        // Cruz brillante (forma de chispa/estrella de 4 puntas)
+        ctx.globalCompositeOperation = "lighter";
+        const largo = r * 7;
+        const ancho = r * 0.6;
+
+        // Rayo horizontal
+        const gH = ctx.createLinearGradient(-largo, 0, largo, 0);
+        gH.addColorStop(0, `rgba(255,255,255,0)`);
+        gH.addColorStop(0.5, `rgba(255,255,255,${op})`);
+        gH.addColorStop(1, `rgba(255,255,255,0)`);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, largo, ancho, 0, 0, Math.PI * 2);
+        ctx.fillStyle = gH;
+        ctx.fill();
+
+        // Rayo vertical
+        const gV = ctx.createLinearGradient(0, -largo, 0, largo);
+        gV.addColorStop(0, `rgba(255,255,255,0)`);
+        gV.addColorStop(0.5, `rgba(255,255,255,${op})`);
+        gV.addColorStop(1, `rgba(255,255,255,0)`);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, ancho, largo, 0, 0, Math.PI * 2);
+        ctx.fillStyle = gV;
+        ctx.fill();
+
+        // Núcleo brillante
+        const nucleo = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+        nucleo.addColorStop(0, `rgba(255, 255, 255, ${op})`);
+        nucleo.addColorStop(0.5, `rgba(255, 240, 180, ${op * 0.8})`);
+        nucleo.addColorStop(1, `rgba(255, 220, 100, 0)`);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = nucleo;
+        ctx.fill();
+
+        ctx.globalCompositeOperation = "source-over";
+        ctx.restore();
+      }
+
+      let frame = 0;
+
+      function dibujar() {
+        ctx.clearRect(0, 0, W, H);
+        frame++;
+
+        for (const p of estrellas) {
+          p.opacidad = p.opacidadMax * (0.5 + 0.5 * Math.sin(frame * p.velParpadeo + p.fase));
+          p.x += p.velX + Math.sin(frame * p.velDrift + p.faseDrift) * 0.1;
+          p.y += p.velY + Math.cos(frame * p.velDrift + p.faseDrift) * 0.08;
+          p.rotacion += p.velRotacion;
+
+          if (p.x < 0) p.x = W;
+          if (p.x > W) p.x = 0;
+          if (p.y < 0) p.y = H;
+          if (p.y > H) p.y = 0;
+
+          dibujarChispa(p.x, p.y, p.r, p.opacidad, p.rotacion);
+        }
+
+        requestAnimationFrame(dibujar);
+      }
+
+      dibujar();
+    </script>
+
+    <style>
+      #particulas-fondo {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      main {
+        position: relative;
+        z-index: 2;
+      }
+    </style>
+  </body>
+</html>

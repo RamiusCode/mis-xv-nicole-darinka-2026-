@@ -1,0 +1,229 @@
+---
+// Hero.astro
+---
+
+<section class="relative text-black w-full overflow-x-hidden">
+    <div
+        class="relative w-full flex justify-center pt-30 pb-4"
+        id="corona-container"
+    >
+        <img
+            src="/imagenes/Corona.webp"
+            alt="Corona de quinceañera"
+            id="corona"
+            class="w-20 h-auto sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-32 lg:h-32 xl:w-36 xl:h-36 object-contain mx-auto"
+        />
+    </div>
+
+    <div class="relative w-full sm:pt-40 md:pt-48 overflow-hidden px-4">
+        <div class="flex justify-center w-full">
+            <div class="text-center z-10 max-w-4xl w-full">
+                <!-- TÍTULO -->
+                <div
+                    class="relative text-center z-30 mb-8 w-full"
+                    id="titulo-container"
+                >
+                    <h1
+                        class="font-crimson text-2xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl text-white font-bold tracking-wider"
+                        style="text-shadow: 0 0 12px rgba(255,214,106,0.8), 0 2px 8px rgba(0,0,0,0.7);"
+                        id="titulo"
+                    >
+                        MIS XV AÑOS
+                    </h1>
+                </div>
+
+                <!-- NOMBRE + VELAS -->
+                <div
+                    class="flex flex-col items-center justify-center gap-2 mb-8 w-full"
+                    id="nombre-container"
+                >
+                    <div
+                        class="relative flex justify-center items-center w-full py-2"
+                    >
+                        <div
+                            id="vela-izq"
+                            class="absolute left-0 sm:left-4 md:left-8"
+                        >
+                            <img
+                                src="/imagenes/velas.png"
+                                alt="Vela izquierda"
+                                class="w-18 h-auto object-contain"
+                            />
+                        </div>
+                        <h2
+                            class="font-great-vibes text-7xl sm:text-8xl md:text-9xl lg:text-9xl xl:text-9xl text-[#FFD056] tracking-wide whitespace-nowrap"
+                            style="font-size: clamp(4rem, 18vw, 10rem); text-shadow: 0 0 10px rgba(255,200,50,1), 0 0 28px rgba(255,170,0,0.85), 0 0 55px rgba(255,140,0,0.5), 0 2px 6px rgba(0,0,0,0.9);"
+                            id="nombre-typewriter"
+                            style="text-shadow: 0 0 10px rgba(255,200,50,1), 0 0 28px rgba(255,170,0,0.85), 0 0 55px rgba(255,140,0,0.5), 0 2px 6px rgba(0,0,0,0.9);"
+                        >
+                        </h2>
+                        <div
+                            id="vela-der"
+                            class="absolute right-0 sm:right-4 md:right-8"
+                        >
+                            <img
+                                src="/imagenes/velas.png"
+                                alt="Vela derecha"
+                                class="w-18 h-auto object-contain scale-x-[-1]"
+                            />
+                        </div>
+                    </div>
+                    <h3
+                        class="font-great-vibes text-7xl sm:text-8xl md:text-9xl lg:text-9xl xl:text-9xl text-[#FFD056] tracking-wide mt-2"
+                        id="apellidos-typewriter"
+                        style="font-size: clamp(4rem, 18vw, 10rem); text-shadow: 0 0 10px rgba(255,200,50,1), 0 0 28px rgba(255,170,0,0.85), 0 0 55px rgba(255,140,0,0.5), 0 2px 6px rgba(0,0,0,0.9);"
+                    >
+                    </h3>
+                </div>
+
+                <!-- FOTO PRINCIPAL -->
+                <div
+                    class="relative flex justify-center w-full mb-6"
+                    id="foto-principal"
+                >
+                    <!-- Foto centrada -->
+                    <img
+                        src="/imagenes/rapu.png"
+                        alt="Wanda"
+                        class="relative z-10 w-64 sm:w-64 md:w-72 lg:w-80 h-auto object-cover rounded-full"
+                        id="foto-hero"
+                    />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    import { gsap } from "gsap";
+
+    document.addEventListener("DOMContentLoaded", () => {
+        // Todos al mismo tiempo — delay: 0.3
+        const D = 0.3;
+
+        gsap.fromTo(
+            "#corona",
+            { opacity: 0, scale: 0.5 },
+            {
+                opacity: 1,
+                scale: 1,
+                duration: 1.2,
+                ease: "back.out(1.2)",
+                delay: D,
+            },
+        );
+
+        gsap.fromTo(
+            "#titulo",
+            { opacity: 0, y: 30 },
+            { opacity: 1, y: 0, duration: 1, ease: "power2.out", delay: D },
+        );
+
+        // Velas: entran subiendo desde abajo como si se encendieran
+        gsap.fromTo(
+            "#vela-izq, #vela-der",
+            { opacity: 0, y: 50, scale: 0.85, filter: "brightness(0.3)" },
+            {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                filter: "brightness(1)",
+                duration: 1.4,
+                ease: "power2.out",
+                delay: D,
+                onComplete: () => {
+                    // Parpadeo continuo simulando llama
+                    gsap.to("#vela-izq", {
+                        scale: 1.04,
+                        filter: "brightness(1.15)",
+                        y: -3,
+                        duration: 0.9,
+                        ease: "sine.inOut",
+                        yoyo: true,
+                        repeat: -1,
+                    });
+                    gsap.to("#vela-der", {
+                        scale: 1.04,
+                        filter: "brightness(1.15)",
+                        y: -3,
+                        duration: 1.1,
+                        ease: "sine.inOut",
+                        yoyo: true,
+                        repeat: -1,
+                        delay: 0.2,
+                    });
+                },
+            },
+        );
+
+        gsap.fromTo(
+            "#foto-principal",
+            { opacity: 0, y: 40 },
+            { opacity: 1, y: 0, duration: 1.1, ease: "power2.out", delay: D },
+        );
+
+        // Nombre y apellidos — cascada también desde D
+        function nombreCascadaElegante() {
+            const nombre = "Nicole";
+            const contenedor = document.getElementById("nombre-typewriter");
+            if (!contenedor) return;
+            contenedor.innerHTML = nombre
+                .split("")
+                .map(
+                    (letra, i) =>
+                        `<span class="letra-cascada" style="--i:${i};opacity:0;display:inline-block;transform:translateY(30px) scale(0.8);filter:blur(2px);">${letra}</span>`,
+                )
+                .join("");
+            gsap.to("#nombre-typewriter .letra-cascada", {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                filter: "blur(0px)",
+                duration: 0.8,
+                ease: "back.out(1.6)",
+                stagger: { each: 0.12, from: "start" },
+                delay: D,
+            });
+        }
+
+        function apellidosCascadaElegante() {
+            const apellidos = "Darinka";
+            const contenedor = document.getElementById("apellidos-typewriter");
+            if (!contenedor) return;
+            contenedor.innerHTML = apellidos
+                .split("")
+                .map(
+                    (letra, i) =>
+                        `<span class="letra-cascada-apellido" style="--i:${i};opacity:0;display:inline-block;transform:translateY(30px) scale(0.8);filter:blur(2px);">${letra === " " ? "&nbsp;" : letra}</span>`,
+                )
+                .join("");
+            gsap.to("#apellidos-typewriter .letra-cascada-apellido", {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                filter: "blur(0px)",
+                duration: 0.8,
+                ease: "back.out(1.6)",
+                stagger: { each: 0.12, from: "start" },
+                delay: D,
+            });
+        }
+
+        nombreCascadaElegante();
+        apellidosCascadaElegante();
+    });
+</script>
+
+<style>
+    .letra-cascada,
+    .letra-cascada-apellido {
+        transition: all 0.3s ease;
+        will-change: transform, opacity, filter;
+        position: relative;
+    }
+    .letra-cascada:hover,
+    .letra-cascada-apellido:hover {
+        transform: translateY(-3px) scale(1.05) !important;
+        text-shadow: 0 0 12px rgba(123, 91, 166, 0.5) !important;
+    }
+</style>

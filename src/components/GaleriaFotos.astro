@@ -1,0 +1,151 @@
+---
+// GaleriaFotos.astro
+---
+
+<section class="py-12 px-4 relative">
+    <div class="max-w-lg mx-auto text-center">
+
+        <!-- TÍTULO -->
+        <div class="mb-8" id="galeria-titulo">
+            <h2 class="font-great-vibes text-4xl md:text-5xl text-[#FFD056] mb-3">
+                Mi Momento Especial
+            </h2>
+            <div class="flex items-center justify-center gap-3">
+                <div class="w-16 h-[1px] bg-gradient-to-r from-transparent to-white/40"></div>
+                <svg class="w-4 h-4 text-[#FFD056]" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <div class="w-16 h-[1px] bg-gradient-to-l from-transparent to-white/40"></div>
+            </div>
+        </div>
+
+        <!-- CARD FOTO -->
+        <div
+            id="galeria-card"
+            class="relative rounded-3xl p-[3px] cursor-pointer group"
+            style="background: linear-gradient(135deg, rgba(255,208,86,0.7), rgba(255,255,255,0.2), rgba(255,208,86,0.7));"
+        >
+            <!-- Marco interior -->
+            <div class="rounded-[22px] overflow-hidden relative">
+                <img
+                    src="/imagenes/foto1.png"
+                    alt="Mi momento especial"
+                    class="w-full h-auto block"
+                    id="galeria-img"
+                />
+
+                <!-- Overlay hover -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex items-end justify-center pb-6">
+                    <p class="font-great-vibes text-2xl text-[#FFD056]" style="text-shadow: 0 0 12px rgba(255,200,50,0.8);">
+                        ✨ Momentos inolvidables ✨
+                    </p>
+                </div>
+            </div>
+
+            <!-- Brillo esquinas -->
+            <div class="absolute top-1 left-1 w-3 h-3 rounded-full bg-[#FFD056] opacity-80 blur-[2px]"></div>
+            <div class="absolute top-1 right-1 w-3 h-3 rounded-full bg-[#FFD056] opacity-80 blur-[2px]"></div>
+            <div class="absolute bottom-1 left-1 w-3 h-3 rounded-full bg-[#FFD056] opacity-80 blur-[2px]"></div>
+            <div class="absolute bottom-1 right-1 w-3 h-3 rounded-full bg-[#FFD056] opacity-80 blur-[2px]"></div>
+        </div>
+
+    </div>
+</section>
+
+<!-- MODAL -->
+<div
+    id="modal-galeria"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4"
+    style="background: rgba(5,2,15,0.96);"
+>
+    <button
+        id="cerrar-galeria"
+        class="fixed top-5 right-5 w-10 h-10 rounded-full flex items-center justify-center text-white text-2xl transition-all duration-300 hover:rotate-90 hover:scale-110"
+        style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,208,86,0.4); z-index: 60;"
+    >×</button>
+
+    <div id="modal-galeria-inner" class="relative rounded-2xl p-[2px] max-w-[90vw] max-h-[88vh]"
+        style="background: linear-gradient(135deg, rgba(255,208,86,0.8), rgba(255,255,255,0.2), rgba(255,208,86,0.8));">
+        <div class="rounded-[14px] overflow-hidden bg-black">
+            <img
+                id="modal-galeria-img"
+                src="/imagenes/foto1.png"
+                alt="Foto ampliada"
+                class="block max-w-[88vw] max-h-[82vh] w-auto h-auto object-contain"
+            />
+        </div>
+    </div>
+</div>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        // Entrada
+        gsap.set("#galeria-titulo, #galeria-card", { opacity: 0, y: 30 });
+
+        ScrollTrigger.create({
+            trigger: "#galeria-card",
+            start: "top 88%",
+            once: true,
+            onEnter() {
+                const tl = gsap.timeline();
+                tl.to("#galeria-titulo", { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" })
+                  .to("#galeria-card",  { opacity: 1, y: 0, duration: 0.9, ease: "back.out(1.4)" }, "-=0.4")
+                  .then(() => iniciarEfectoZoom());
+            }
+        });
+
+        // Zoom suave continuo en la foto
+        function iniciarEfectoZoom() {
+            const img = document.getElementById("galeria-img");
+            if (!img) return;
+            gsap.to(img, {
+                scale: 1.08,
+                duration: 6,
+                ease: "sine.inOut",
+                yoyo: true,
+                repeat: -1,
+            });
+            // Brillo dorado pulsante en el marco
+            gsap.to("#galeria-card", {
+                boxShadow: "0 0 40px rgba(255,208,86,0.5), 0 0 80px rgba(255,208,86,0.2)",
+                duration: 3,
+                ease: "sine.inOut",
+                yoyo: true,
+                repeat: -1,
+            });
+        }
+
+        // Modal
+        const modal     = document.getElementById("modal-galeria")!;
+        const cerrarBtn = document.getElementById("cerrar-galeria")!;
+        const card      = document.getElementById("galeria-card")!;
+
+        function abrirModal() {
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            gsap.fromTo(modal, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+            gsap.fromTo("#modal-galeria-inner",
+                { scale: 0.7, opacity: 0 },
+                { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.5)" }
+            );
+        }
+
+        function cerrarModal() {
+            gsap.to(modal, {
+                opacity: 0, duration: 0.25, onComplete() {
+                    modal.classList.add("hidden");
+                    modal.classList.remove("flex");
+                }
+            });
+        }
+
+        card.addEventListener("click", abrirModal);
+        cerrarBtn.addEventListener("click", cerrarModal);
+        modal.addEventListener("click", (e) => { if (e.target === modal) cerrarModal(); });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarModal(); });
+    });
+</script>
